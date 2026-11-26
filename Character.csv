@@ -1,0 +1,8 @@
+ID,Character,Fraction,Class,Health,Phy-Armor,Mag-Armor,Attack,Action-Spd
+0,Null,Test,Test,99999999,9999,9999,9999,200
+1,Soldier,Human,Warrior,500,20,20,50,20
+2,Archer,Human,Ranger,300,10,10,75,25
+3,Defender,Human,Tank,700,35,35,20,10
+4,Elf-Archer,Human,Ranger,400,10,10,80,30
+5,Knight,Human,Vanguard,600,25,25,40,20
+6,Crossbower,Human,Ranger,300,10,10,60,30

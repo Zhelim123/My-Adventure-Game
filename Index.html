@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Character Database</title>
+
+<style>
+    body {
+        background: #151922;
+        color: white;
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 25px;
+    }
+
+    h1 {
+        text-align: center;
+    }
+
+    .menu {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    button {
+        padding: 10px 20px;
+        margin: 5px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        background: #333c50;
+        color: white;
+    }
+
+    button:hover {
+        background: #52688f;
+    }
+
+    #characterList {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+    }
+
+    .card {
+        background: #222a38;
+        border: 1px solid #3d4b62;
+        border-radius: 12px;
+        padding: 18px;
+    }
+
+    .card h2 {
+        margin-top: 0;
+        color: #7dc4ff;
+    }
+
+    .card p {
+        margin: 8px 0;
+        color: #d6dce5;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 15px;
+    }
+
+    .stat {
+        background: #151c27;
+        padding: 10px;
+        border-radius: 6px;
+    }
+
+    .stat small {
+        color: #9ba9bd;
+        display: block;
+    }
+
+    .stat strong {
+        font-size: 18px;
+    }
+
+    #status {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #9ba9bd;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Character Database</h1>
+
+<div class="menu">
+    <button onclick="loadCSV('character.csv', 'Characters')">
+        Characters
+    </button>
+
+    <button onclick="loadCSV('enemy.csv', 'Enemies')">
+        Enemies
+    </button>
+</div>
+
+<h2 id="title" style="text-align:center">Characters</h2>
+
+<div id="status">Loading CSV...</div>
+
+<div id="characterList"></div>
+
+<script>
+
+let currentFile = "character.csv";
+
+// CSV parser
+function parseCSV(text) {
+
+    const rows = [];
+    let row = [];
+    let value = "";
+    let insideQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+
+        const char = text[i];
+
+        if (char === '"') {
+
+            if (insideQuotes && text[i + 1] === '"') {
+                value += '"';
+                i++;
+            } else {
+                insideQuotes = !insideQuotes;
+            }
+
+        } else if (char === ',' && !insideQuotes) {
+
+            row.push(value.trim());
+            value = "";
+
+        } else if (char === '\n' && !insideQuotes) {
+
+            row.push(value.trim());
+            rows.push(row);
+
+            row = [];
+            value = "";
+
+        } else if (char !== '\r') {
+
+            value += char;
+        }
+    }
+
+    if (value !== "" || row.length > 0) {
+        row.push(value.trim());
+        rows.push(row);
+    }
+
+    return rows;
+}
+
+
+// Load CSV
+async function loadCSV(filename, category) {
+
+    currentFile = filename;
+
+    document.getElementById("title").textContent = category;
+
+    document.getElementById("status").textContent = "Loading...";
+
+    try {
+
+        const response = await fetch(filename);
+
+        if (!response.ok) {
+            throw new Error("CSV file not found");
+        }
+
+        const text = await response.text();
+
+        const rows = parseCSV(text);
+
+        const headers = rows[0].map(header =>
+            header.replace(/\*\*/g, "").trim()
+        );
+
+        const characters = rows.slice(1).map(row => {
+
+            let character = {};
+
+            headers.forEach((header, index) => {
+                character[header] = row[index] || "";
+            });
+
+            return character;
+        });
+
+        displayCharacters(characters);
+
+        document.getElementById("status").textContent =
+            characters.length + " records loaded";
+
+    } catch (error) {
+
+        document.getElementById("status").textContent =
+            "Error: " + error.message +
+            " (Run using a local server)";
+
+    }
+}
+
+
+// Display character cards
+function displayCharacters(characters) {
+
+    const container = document.getElementById("characterList");
+
+    container.innerHTML = "";
+
+    characters.forEach(character => {
+
+        const card = document.createElement("div");
+
+        card.className = "card";
+
+        card.innerHTML = `
+            <h2>${character.Character || "Unknown"}</h2>
+
+            <p><b>ID:</b> ${character.ID}</p>
+            <p><b>Fraction:</b> ${character.Fraction}</p>
+            <p><b>Class:</b> ${character.Class}</p>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <small>Health</small>
+                    <strong>${character.Health}</strong>
+                </div>
+
+                <div class="stat">
+                    <small>Attack</small>
+                    <strong>${character.Attack}</strong>
+                </div>
+
+                <div class="stat">
+                    <small>Physical Armor</small>
+                    <strong>${character["Phy-Armor"]}</strong>
+                </div>
+
+                <div class="stat">
+                    <small>Magical Armor</small>
+                    <strong>${character["Mag-Armor"]}</strong>
+                </div>
+
+                <div class="stat">
+                    <small>Action Speed</small>
+                    <strong>${character["Action-Spd"]}</strong>
+                </div>
+
+            </div>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+
+// Default page
+loadCSV("character.csv", "Characters");
+
+</script>
+
+</body>
+</html>

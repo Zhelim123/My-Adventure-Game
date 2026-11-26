@@ -1,0 +1,4 @@
+ID,Character,Fraction,Class,Health,Phy-Armor,Mag-Armor,Attack,Action-Spd
+A0,Prototype Robot (melee),Machine,Warrior,200,15,25,10,25
+A1,Prototype Robot (range),Machine,Ranger,150,10,10,15,30
+A2,Prototype Robot (defender),Machine,tank,300,25,25,5,10
